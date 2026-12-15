@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Storage: lê e grava a configuração em JSON (com número de versão do formato). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MouseNonware.Engine\MouseNonware.Engine.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Fase 6: catálogo de mouses suportados (arquivo de dados dentro do app). -->
+    <EmbeddedResource Include="Catalog\catalog.json" LogicalName="MouseNonware.Storage.Catalog.catalog.json" />
+  </ItemGroup>
+
+</Project>

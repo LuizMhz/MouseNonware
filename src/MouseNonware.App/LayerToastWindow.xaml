@@ -1,0 +1,17 @@
+<Window x:Class="MouseNonware.App.LayerToastWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MouseNonware: camada"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" SizeToContent="WidthAndHeight"
+        ShowInTaskbar="False" ShowActivated="False" Topmost="True" Focusable="False" IsHitTestVisible="False"
+        FontFamily="Segoe UI">
+    <!-- Aviso discreto de camada: aparece em baixo, no centro, e some sozinho. -->
+    <Border Background="#E6202226" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1"
+            CornerRadius="8" Padding="18,10" Margin="8">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock x:Name="Label" Text="Camada" Foreground="{DynamicResource MutedBrush}" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBlock x:Name="LayerName" Foreground="{DynamicResource TextBrush}" FontSize="18" FontWeight="SemiBold" />
+        </StackPanel>
+    </Border>
+</Window>

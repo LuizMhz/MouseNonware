@@ -1,0 +1,17 @@
+<Project>
+  <!--
+    Configurações comuns a TODOS os projetos da solução.
+    O MSBuild procura este arquivo automaticamente nas pastas acima de cada .csproj.
+  -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Qualquer aviso do compilador vira erro: garante "compila sem avisos". -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Company>MouseNonware</Company>
+    <Product>MouseNonware</Product>
+    <!-- Versão 0.<fase>.<correção> (Fase 7). O atualizador compara esta versão com a da Release no GitHub. -->
+    <Version>0.7.0</Version>
+  </PropertyGroup>
+</Project>

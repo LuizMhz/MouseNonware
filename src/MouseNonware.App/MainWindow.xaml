@@ -1,0 +1,341 @@
+<Window x:Class="MouseNonware.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:MouseNonware.App.ViewModels"
+        xmlns:views="clr-namespace:MouseNonware.App.Views"
+        xmlns:c="clr-namespace:MouseNonware.App.Controls"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
+        Title="MouseNonware"
+        Width="1320" Height="840" MinWidth="1100" MinHeight="680"
+        Background="{DynamicResource WindowBrush}"
+        Foreground="{DynamicResource TextBrush}"
+        FontFamily="{DynamicResource AppFont}" FontSize="13"
+        WindowStartupLocation="CenterScreen"
+        Icon="Resources/app.ico">
+    <!--
+        Janela da Fase 5 (estilo "G Hub"):
+        [barra de ícones] [biblioteca] [página do centro]
+        A barra do topo tem o menu de perfis, o estado do app, Pausar e Desfazer/Refazer.
+        Não há botão Salvar: cada mudança é aplicada sozinha (veja MainViewModel).
+    -->
+    <Window.InputBindings>
+        <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
+        <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
+        <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding RedoCommand}" />
+        <KeyBinding Key="Escape" Command="{Binding CancelAssignCommand}" />
+    </Window.InputBindings>
+    <Window.Resources>
+        <!-- Cada tipo de página (ViewModel) é mostrado pela sua tela (View): "ViewModel-first". -->
+        <DataTemplate DataType="{x:Type vm:HomePageViewModel}">
+            <views:HomePage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AddMousePageViewModel}">
+            <views:AddMousePage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ButtonsPageViewModel}">
+            <views:ButtonsPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ButtonDetailViewModel}">
+            <views:ButtonDetailPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:MacroEditorViewModel}">
+            <views:MacroEditorPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ProfilesPageViewModel}">
+            <views:ProfilesPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ExclusionsPageViewModel}">
+            <views:ExclusionsPage />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:OptionsPageViewModel}">
+            <views:OptionsPage />
+        </DataTemplate>
+
+        <!-- Itens da biblioteca. O WPF escolhe o modelo pelo tipo (a macro tem o lápis de editar). -->
+        <DataTemplate DataType="{x:Type vm:LibraryItem}">
+            <DockPanel>
+                <Border DockPanel.Dock="Left" Style="{StaticResource Badge}" Width="28" Height="28" Margin="0,0,10,0" VerticalAlignment="Center">
+                    <c:Icon Data="{Binding IconKey, Converter={x:Static vm:Converters.IconFromKey}}" Width="16" Height="16"
+                            Foreground="{DynamicResource MutedBrush}" />
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Subtitle}" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </DockPanel>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:MacroLibraryItem}">
+            <DockPanel>
+                <Border DockPanel.Dock="Left" Style="{StaticResource Badge}" Width="28" Height="28" Margin="0,0,10,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Badge}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <Button DockPanel.Dock="Right" Style="{StaticResource GhostIconButton}" c:Ui.Icon="{StaticResource IconEdit}"
+                        ToolTip="Editar a macro" AutomationProperties.Name="Editar a macro"
+                        Command="{Binding DataContext.EditMacroCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                        CommandParameter="{Binding Macro}" />
+                <c:Icon DockPanel.Dock="Right" Data="{Binding IconKey, Converter={x:Static vm:Converters.IconFromKey}}" Width="14" Height="14"
+                        Margin="6,0" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Subtitle}" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </DockPanel>
+        </DataTemplate>
+
+        <!-- Linha do menu de perfis -->
+        <Style x:Key="MenuRow" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="Padding" Value="10,7" />
+        </Style>
+    </Window.Resources>
+
+    <!-- DropCommand é herdado: as legendas e a página de detalhes lá dentro entregam os itens soltos aqui. -->
+    <Grid c:DragAssign.DropCommand="{Binding DropCommand}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="64" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="64" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ===== Barra de ícones ===== -->
+        <Border Grid.RowSpan="3" Background="{DynamicResource RailBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="12,12,12,14">
+                <Border DockPanel.Dock="Top" Width="40" Height="40" CornerRadius="10" Background="{DynamicResource LogoBrush}" Margin="0,0,0,20"
+                        ToolTip="MouseNonware">
+                    <c:Icon Data="{StaticResource IconMouse}" Width="22" Height="22" Foreground="{DynamicResource LogoTextBrush}" />
+                </Border>
+                <RadioButton DockPanel.Dock="Bottom" Style="{StaticResource RailButton}" c:Ui.Icon="{StaticResource IconSliders}" Margin="0"
+                             ToolTip="Opções" AutomationProperties.Name="Opções"
+                             IsChecked="{Binding SelectedSection, Converter={x:Static vm:Converters.Equal}, ConverterParameter={x:Static vm:Section.Options}}" />
+                <StackPanel>
+                    <RadioButton Style="{StaticResource RailButton}" c:Ui.Icon="{StaticResource IconGrid}"
+                                 ToolTip="Seus mouses" AutomationProperties.Name="Seus mouses"
+                                 IsChecked="{Binding SelectedSection, Converter={x:Static vm:Converters.Equal}, ConverterParameter={x:Static vm:Section.Home}}" />
+                    <RadioButton Style="{StaticResource RailButton}" c:Ui.Icon="{StaticResource IconMouse}"
+                                 ToolTip="Botões e macros" AutomationProperties.Name="Botões e macros"
+                                 IsChecked="{Binding SelectedSection, Converter={x:Static vm:Converters.Equal}, ConverterParameter={x:Static vm:Section.Buttons}}" />
+                    <RadioButton Style="{StaticResource RailButton}" c:Ui.Icon="{StaticResource IconBan}"
+                                 ToolTip="Lista de exclusão (programas em que o app se desliga)" AutomationProperties.Name="Lista de exclusão"
+                                 IsChecked="{Binding SelectedSection, Converter={x:Static vm:Converters.Equal}, ConverterParameter={x:Static vm:Section.Exclusions}}" />
+                    <Button Style="{StaticResource RailAction}" c:Ui.Icon="{StaticResource IconActivity}" Command="{Binding OpenDiagnosticsCommand}"
+                            ToolTip="Diagnóstico: eventos do mouse ao vivo, contadores e estado do hook" AutomationProperties.Name="Diagnóstico" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ===== Barra do topo ===== -->
+        <Border Grid.Column="1" Grid.ColumnSpan="2" Background="{DynamicResource TopBarBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,0,0,1" Padding="16,0">
+            <DockPanel LastChildFill="True" VerticalAlignment="Center">
+                <!-- Mouse aberto (Fase 6): clicar volta para os cartões -->
+                <Button DockPanel.Dock="Left" Style="{StaticResource GhostButton}" Command="{Binding GoHomeCommand}" Height="42" Padding="10,0"
+                        Margin="0,0,8,0" ToolTip="Trocar de mouse" AutomationProperties.Name="Mouse"
+                        Visibility="{Binding Editor.SelectedMouse, Converter={x:Static vm:Converters.NotNullToVisible}}">
+                    <StackPanel HorizontalAlignment="Left">
+                        <TextBlock c:ThemeText.Text="Mouse" Style="{StaticResource CapsText}" FontSize="10.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource MutedBrush}" />
+                        <TextBlock Text="{Binding Editor.SelectedMouse.Name}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"
+                                   TextTrimming="CharacterEllipsis" MaxWidth="220" />
+                    </StackPanel>
+                </Button>
+
+                <!-- Menu de perfis (decisão 4) -->
+                <Grid DockPanel.Dock="Left" Visibility="{Binding Editor.SelectedMouse, Converter={x:Static vm:Converters.NotNullToVisible}}">
+                    <ToggleButton x:Name="ProfileToggle" IsChecked="{Binding IsProfileMenuOpen}" MinWidth="230" Height="42" Padding="12,0"
+                                  HorizontalContentAlignment="Stretch" ToolTip="Escolher o perfil" AutomationProperties.Name="Perfil"
+                                  IsHitTestVisible="{Binding IsOpen, ElementName=ProfilePopup, Converter={x:Static vm:Converters.Not}}">
+                        <DockPanel>
+                            <c:Icon DockPanel.Dock="Right" Data="{StaticResource IconChevronDown}" Width="16" Height="16" Margin="10,0,0,0"
+                                    Foreground="{DynamicResource MutedBrush}" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock c:ThemeText.Text="Perfil" Style="{StaticResource CapsText}" FontSize="10.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource MutedBrush}" />
+                                <TextBlock Text="{Binding SelectedProfile.Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="260" />
+                            </StackPanel>
+                        </DockPanel>
+                    </ToggleButton>
+                    <Popup x:Name="ProfilePopup" IsOpen="{Binding IsProfileMenuOpen}" StaysOpen="False" PlacementTarget="{Binding ElementName=ProfileToggle}"
+                           Placement="Bottom" VerticalOffset="6" AllowsTransparency="True" PopupAnimation="None">
+                        <Border Background="{DynamicResource MenuBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                CornerRadius="{DynamicResource Corner}" Padding="6" MinWidth="300">
+                            <StackPanel>
+                                <TextBlock c:ThemeText.Text="Perfis" Style="{StaticResource CapsText}" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource MutedBrush}" Margin="10,4,0,6" />
+                                <ItemsControl ItemsSource="{Binding Editor.Profiles}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource MenuRow}" CommandParameter="{Binding}"
+                                                    Command="{Binding DataContext.ChooseProfileCommand, RelativeSource={RelativeSource AncestorType=Window}}">
+                                                <StackPanel HorizontalAlignment="Left">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                    <TextBlock Text="{Binding Subtitle}" FontSize="11.5" Foreground="{DynamicResource MutedBrush}"
+                                                               TextTrimming="CharacterEllipsis" MaxWidth="320" />
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Border Style="{StaticResource Divider}" Margin="0,6" />
+                                <Button Style="{StaticResource MenuRow}" c:Ui.Icon="{StaticResource IconPlus}" Command="{Binding NewProfileCommand}"
+                                        HorizontalContentAlignment="Left" Content="Novo perfil" />
+                                <Button Style="{StaticResource MenuRow}" c:Ui.Icon="{StaticResource IconSliders}" Command="{Binding ManageProfilesCommand}"
+                                        HorizontalContentAlignment="Left" Content="Gerenciar perfis…" />
+                            </StackPanel>
+                        </Border>
+                    </Popup>
+                </Grid>
+
+                <!-- Desfazer / Refazer / Pausar (direita) -->
+                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" c:Ui.Icon="{StaticResource IconRedo}" Command="{Binding RedoCommand}"
+                        Margin="0" ToolTip="Refazer (Ctrl+Y)" AutomationProperties.Name="Refazer" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" c:Ui.Icon="{StaticResource IconUndo}" Command="{Binding UndoCommand}"
+                        Margin="0,0,6,0" ToolTip="Desfazer (Ctrl+Z)" AutomationProperties.Name="Desfazer" />
+                <Border DockPanel.Dock="Right" Width="1" Height="24" Background="{DynamicResource BorderBrush}" Margin="12,0" />
+                <Button DockPanel.Dock="Right" Command="{Binding TogglePauseCommand}" Margin="0"
+                        ToolTip="Pausa ou retoma todos os remapeamentos (o atalho de emergência faz o mesmo)">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource BarButton}">
+                            <Setter Property="Content" Value="Pausar" />
+                            <Setter Property="c:Ui.Icon" Value="{StaticResource IconPause}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsPaused}" Value="True">
+                                    <Setter Property="Content" Value="Retomar" />
+                                    <Setter Property="c:Ui.Icon" Value="{StaticResource IconPlay}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+
+                <!-- Estado: ponto colorido + texto -->
+                <Border DockPanel.Dock="Left" Style="{StaticResource Chip}" Margin="16,0,12,0" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="8" Height="8" Margin="0,0,7,0" VerticalAlignment="Center">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="{DynamicResource OkBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsPaused}" Value="True">
+                                            <Setter Property="Fill" Value="{DynamicResource WarnBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsExcluded}" Value="True">
+                                            <Setter Property="Fill" Value="{DynamicResource MutedBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsRecording}" Value="True">
+                                            <Setter Property="Fill" Value="{DynamicResource DangerBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock c:ThemeText.Text="{Binding StatusText}" Style="{StaticResource CapsText}" FontWeight="SemiBold" FontSize="12" />
+                    </StackPanel>
+                </Border>
+                <TextBlock Text="{Binding ActiveText}" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           ToolTip="{Binding ActiveText}" />
+            </DockPanel>
+        </Border>
+
+        <!-- ===== Biblioteca (decisão 1) ===== -->
+        <Border Grid.Row="1" Grid.Column="1" Grid.RowSpan="2" Width="340" Background="{DynamicResource LibraryOuterBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{DynamicResource LibraryDividerThickness}"
+                Visibility="{Binding ShowsLibrary, Converter={x:Static vm:Converters.BoolToVisible}}">
+            <Border Margin="{DynamicResource LibraryCardMargin}" Padding="{DynamicResource LibraryCardPadding}" Background="{DynamicResource LibraryCardBrush}"
+                    BorderBrush="{DynamicResource LibraryCardBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource CornerPanel}">
+                <DockPanel DataContext="{Binding Library}">
+                    <TextBlock DockPanel.Dock="Top" c:ThemeText.Text="Biblioteca" Style="{StaticResource PanelTitle}" Margin="0,0,0,12" />
+                    <Border DockPanel.Dock="Top" Style="{StaticResource TabStrip}" Margin="0,0,0,12">
+                        <UniformGrid Rows="1">
+                            <RadioButton Style="{StaticResource TabButton}" Content="Macros"
+                                         IsChecked="{Binding Tab, Converter={x:Static vm:Converters.Equal}, ConverterParameter={x:Static vm:LibraryTab.Macros}}" />
+                            <RadioButton Style="{StaticResource TabButton}" Content="Teclas"
+                                         IsChecked="{Binding Tab, Converter={x:Static vm:Converters.Equal}, ConverterParameter={x:Static vm:LibraryTab.Keys}}" />
+                            <RadioButton Style="{StaticResource TabButton}" Content="Ações"
+                                         IsChecked="{Binding Tab, Converter={x:Static vm:Converters.Equal}, ConverterParameter={x:Static vm:LibraryTab.Actions}}" />
+                        </UniformGrid>
+                    </Border>
+                    <!-- Busca: ícone de lupa e texto de ajuda por cima da caixa -->
+                    <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <TextBox x:Name="Search" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Padding="30,0,8,0" Height="36"
+                                 VerticalContentAlignment="Center" AutomationProperties.Name="Buscar na biblioteca" />
+                        <c:Icon Data="{StaticResource IconSearch}" Width="16" Height="16" HorizontalAlignment="Left" Margin="10,0,0,0"
+                                Foreground="{DynamicResource MutedBrush}" IsHitTestVisible="False" />
+                        <TextBlock Text="Buscar" Margin="31,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}" IsHitTestVisible="False"
+                                   Visibility="{Binding Text.Length, ElementName=Search, Converter={x:Static vm:Converters.ZeroToVisible}}" />
+                    </Grid>
+                    <Button DockPanel.Dock="Top" Style="{StaticResource PrimaryButton}" c:Ui.Icon="{StaticResource IconPlus}" Content="Criar macro"
+                            HorizontalAlignment="Stretch" Margin="0,0,0,12"
+                            Command="{Binding DataContext.NewMacroCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            Visibility="{Binding IsMacrosTab, Converter={x:Static vm:Converters.BoolToVisible}}" />
+                    <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Margin="0,10,0,0"
+                               Text="Arraste um item até um botão do mouse. Pelo teclado: escolha o item, Enter, e depois o botão." />
+                    <Grid>
+                        <TextBlock Text="{Binding EmptyText}" Style="{StaticResource Hint}" Margin="4,8" TextAlignment="Center"
+                                   Visibility="{Binding Items.Count, Converter={x:Static vm:Converters.ZeroToVisible}}" />
+                        <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}" ItemContainerStyle="{StaticResource LibraryItem}"
+                                 Background="Transparent" BorderThickness="0" Padding="0" c:DragAssign.Source="True"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Itens da biblioteca">
+                            <ListBox.InputBindings>
+                                <KeyBinding Key="Enter" Command="{Binding DataContext.UseItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding SelectedItem}" />
+                                <MouseBinding Gesture="LeftDoubleClick" Command="{Binding DataContext.UseItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                              CommandParameter="{Binding SelectedItem}" />
+                            </ListBox.InputBindings>
+                        </ListBox>
+                    </Grid>
+                </DockPanel>
+            </Border>
+        </Border>
+
+        <!-- ===== Página do centro (aparece com um "fade" curto ao trocar) ===== -->
+        <ContentControl Grid.Row="1" Grid.Column="2" Content="{Binding CurrentPage, NotifyOnTargetUpdated=True}" Focusable="False">
+            <ContentControl.Triggers>
+                <EventTrigger RoutedEvent="Binding.TargetUpdated">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.4" To="1" Duration="0:0:0.12" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+            </ContentControl.Triggers>
+        </ContentControl>
+
+        <!-- ===== Rodapé: problema que impede aplicar, ou a última mensagem ===== -->
+        <Border Grid.Row="2" Grid.Column="2" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="24,9"
+                Background="{DynamicResource TopBarBrush}">
+            <Grid>
+                <DockPanel Visibility="{Binding Problems.Count, Converter={x:Static vm:Converters.ZeroToVisible}}">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding AppliedText}" Foreground="{DynamicResource MutedBrush}" Margin="16,0,0,0" />
+                    <TextBlock Text="{Binding MessageText}" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding MessageText}" />
+                </DockPanel>
+                <DockPanel Visibility="{Binding Problems.Count, Converter={x:Static vm:Converters.CountToVisible}}">
+                    <c:Icon DockPanel.Dock="Left" Data="{StaticResource IconAlert}" Width="18" Height="18" Foreground="{DynamicResource WarnBrush}"
+                            VerticalAlignment="Top" Margin="0,1,10,0" />
+                    <StackPanel>
+                        <TextBlock Text="Esta mudança ainda não foi aplicada. O app continua com a configuração anterior até você corrigir:"
+                                   FontWeight="SemiBold" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" />
+                        <ScrollViewer MaxHeight="90" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Problems}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding StringFormat=• {0}}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+                </DockPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

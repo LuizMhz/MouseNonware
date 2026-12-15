@@ -1,0 +1,732 @@
+{
+ "_comment": "Catálogo de mouses do MouseNonware (Fase 6). Fonte: fichas técnicas da loja doctormouse.com.br (15/12/2026), agrupadas por família no vault (Fase 6 - Catálogo de mouses). Tamanhos e edições do mesmo mouse são 'variants'.",
+ "vendors": {
+  "046D": "Logitech",
+  "1532": "Razer",
+  "1038": "SteelSeries",
+  "1B1C": "Corsair",
+  "0B05": "Asus",
+  "1AF3": "Zowie",
+  "361D": "Finalmouse"
+ },
+ "models": [
+  {
+   "id": "generic",
+   "brand": "",
+   "name": "Mouse genérico",
+   "family": "symmetric"
+  },
+  {
+   "id": "atk-a9",
+   "brand": "ATK",
+   "name": "A9",
+   "family": "symmetric",
+   "variants": [
+    "Air",
+    "Air+",
+    "Ultimate",
+    "Ultimate+",
+    "Mini Ultimate+"
+   ]
+  },
+  {
+   "id": "atk-x1-v2",
+   "brand": "ATK",
+   "name": "X1 V2",
+   "family": "symmetric",
+   "variants": [
+    "Air+",
+    "Extreme",
+    "Ultimate"
+   ]
+  },
+  {
+   "id": "atk-f1",
+   "brand": "ATK",
+   "name": "F1",
+   "family": "symmetric",
+   "variants": [
+    "V2 Extreme",
+    "V2 Ultimate",
+    "V3 Ultimate+"
+   ]
+  },
+  {
+   "id": "atk-u2-v2-ultimate",
+   "brand": "ATK",
+   "name": "U2 V2 Ultimate",
+   "family": "symmetric"
+  },
+  {
+   "id": "atk-zero",
+   "brand": "ATK",
+   "name": "ZERO",
+   "family": "symmetric",
+   "variants": [
+    "Extreme Kit"
+   ]
+  },
+  {
+   "id": "atk-phantom-ultimate",
+   "brand": "ATK",
+   "name": "Phantom Ultimate",
+   "family": "symmetric"
+  },
+  {
+   "id": "atk-ghost-extreme-carbon-fiber",
+   "brand": "ATK",
+   "name": "Ghost Extreme Carbon Fiber",
+   "family": "symmetric"
+  },
+  {
+   "id": "atk-duckbill",
+   "brand": "ATK",
+   "name": "Duckbill",
+   "family": "symmetric"
+  },
+  {
+   "id": "arbiter-studio-akitsu",
+   "brand": "Arbiter Studio",
+   "name": "Akitsu",
+   "family": "symmetric",
+   "variants": [
+    "Medium"
+   ]
+  },
+  {
+   "id": "arye-rcc-1",
+   "brand": "Arye",
+   "name": "RCC-1",
+   "family": "symmetric"
+  },
+  {
+   "id": "asus-rog-harpe-ii-ace",
+   "brand": "Asus",
+   "name": "ROG Harpe II Ace",
+   "family": "symmetric"
+  },
+  {
+   "id": "asus-rog-harpe-ace-mini-8k",
+   "brand": "Asus",
+   "name": "ROG Harpe Ace Mini 8K",
+   "family": "symmetric"
+  },
+  {
+   "id": "asus-rog-harpe-ace-extreme",
+   "brand": "Asus",
+   "name": "ROG Harpe Ace Extreme",
+   "family": "symmetric"
+  },
+  {
+   "id": "corsair-sabre-v2-pro",
+   "brand": "Corsair",
+   "name": "Sabre v2 PRO",
+   "family": "symmetric"
+  },
+  {
+   "id": "crdrako-ko-one",
+   "brand": "CRDrako",
+   "name": "KO-ONE",
+   "family": "symmetric"
+  },
+  {
+   "id": "endgame-gear-op1",
+   "brand": "Endgame Gear",
+   "name": "OP1",
+   "family": "symmetric",
+   "variants": [
+    "8K v2",
+    "OP1w 4K",
+    "OP1w 4K v2"
+   ],
+   "extra": "Botão de CPI embaixo, controlado pelo próprio mouse"
+  },
+  {
+   "id": "endgame-gear-xm2",
+   "brand": "Endgame Gear",
+   "name": "XM2",
+   "family": "symmetric",
+   "variants": [
+    "8K v2",
+    "XM2w 4K",
+    "XM2w 4K v2"
+   ],
+   "extra": "Botão de CPI embaixo, controlado pelo próprio mouse"
+  },
+  {
+   "id": "evzen-ninext-raptor-pro",
+   "brand": "Evzen",
+   "name": "ninexT Raptor Pro",
+   "family": "symmetric"
+  },
+  {
+   "id": "fantech-aria-ii-pro-8k",
+   "brand": "Fantech",
+   "name": "Aria II PRO 8K",
+   "family": "symmetric"
+  },
+  {
+   "id": "finalmouse-ulx",
+   "brand": "Finalmouse",
+   "name": "ULX",
+   "family": "symmetric",
+   "variants": [
+    "Sakura Small",
+    "Sakura Medium",
+    "Sakura Large",
+    "Frostlord Small",
+    "Frostlord Medium",
+    "Frostlord Large",
+    "Prophecy Small",
+    "Prophecy Medium",
+    "Prophecy Large"
+   ]
+  },
+  {
+   "id": "g-wolves-lycan",
+   "brand": "G-Wolves",
+   "name": "Lycan",
+   "family": "symmetric"
+  },
+  {
+   "id": "glorious-model-o-2-pro-4k-8k",
+   "brand": "Glorious",
+   "name": "Model O 2 PRO 4K/8K",
+   "family": "symmetric",
+   "extra": "1 botão a mais, controlado pelo próprio mouse"
+  },
+  {
+   "id": "hitscan-hyperlight-8k",
+   "brand": "Hitscan",
+   "name": "Hyperlight 8K",
+   "family": "symmetric"
+  },
+  {
+   "id": "ipi-gaming-haze-x",
+   "brand": "IPI Gaming",
+   "name": "Haze X",
+   "family": "symmetric",
+   "variants": [
+    "I",
+    "II"
+   ]
+  },
+  {
+   "id": "lamzu-atlantis",
+   "brand": "Lamzu",
+   "name": "Atlantis",
+   "family": "symmetric",
+   "variants": [
+    "Mini Champion",
+    "Mini PRO",
+    "OG v2 PRO"
+   ],
+   "extra": "1 botão a mais, controlado pelo próprio mouse"
+  },
+  {
+   "id": "lamzu-maya",
+   "brand": "Lamzu",
+   "name": "Maya",
+   "family": "symmetric",
+   "variants": [
+    "8K Fnatic"
+   ],
+   "extra": "1 botão a mais, controlado pelo próprio mouse"
+  },
+  {
+   "id": "lamzu-maya-x-8k",
+   "brand": "Lamzu",
+   "name": "Maya X 8K",
+   "family": "symmetric",
+   "variants": [
+    "Fnatic"
+   ],
+   "extra": "1 botão a mais, controlado pelo próprio mouse"
+  },
+  {
+   "id": "lamzu-inca-8k",
+   "brand": "Lamzu",
+   "name": "Inca 8K",
+   "family": "symmetric",
+   "extra": "1 botão a mais, controlado pelo próprio mouse"
+  },
+  {
+   "id": "logitech-g-pro-x-superlight-2",
+   "brand": "Logitech",
+   "name": "G PRO X Superlight 2",
+   "family": "symmetric"
+  },
+  {
+   "id": "logitech-g-pro-x-superlight-2c",
+   "brand": "Logitech",
+   "name": "G PRO X Superlight 2C",
+   "family": "symmetric"
+  },
+  {
+   "id": "logitech-g-pro-x2-superstrike",
+   "brand": "Logitech",
+   "name": "G PRO X2 SuperStrike",
+   "family": "symmetric"
+  },
+  {
+   "id": "logitech-g-pro-x3-superstrike",
+   "brand": "Logitech",
+   "name": "G PRO X3 SuperStrike",
+   "family": "symmetric"
+  },
+  {
+   "id": "mchose-a7x-ultra",
+   "brand": "MCHOSE",
+   "name": "A7X Ultra",
+   "family": "symmetric"
+  },
+  {
+   "id": "ninjutso-sora-v3",
+   "brand": "Ninjutso",
+   "name": "Sora V3",
+   "family": "symmetric"
+  },
+  {
+   "id": "ninjutso-ten-air",
+   "brand": "Ninjutso",
+   "name": "Ten Air",
+   "family": "symmetric"
+  },
+  {
+   "id": "orbital-works-pathfinder",
+   "brand": "Orbital Works",
+   "name": "Pathfinder",
+   "family": "symmetric"
+  },
+  {
+   "id": "pulsar-x2",
+   "brand": "Pulsar",
+   "name": "X2",
+   "family": "symmetric",
+   "variants": [
+    "CrazyLight Mini",
+    "CrazyLight Medium",
+    "CrazyLight Mini Bruce Lee",
+    "CrazyLight Medium Bruce Lee",
+    "CrazyLight Mini Ltd Edition",
+    "v3 Mini PRX",
+    "v3 Medium"
+   ]
+  },
+  {
+   "id": "pulsar-x2h",
+   "brand": "Pulsar",
+   "name": "X2H",
+   "family": "symmetric",
+   "variants": [
+    "CrazyLight Mini",
+    "CrazyLight Medium",
+    "CrazyLight BadSeed Mini",
+    "CrazyLight BadSeed Medium",
+    "v3 Medium"
+   ]
+  },
+  {
+   "id": "pulsar-x2n-crazylight",
+   "brand": "Pulsar",
+   "name": "X2N CrazyLight",
+   "family": "symmetric",
+   "variants": [
+    "Mini",
+    "Medium"
+   ]
+  },
+  {
+   "id": "pulsar-buzz-x",
+   "brand": "Pulsar",
+   "name": "BUZZ-X",
+   "family": "symmetric"
+  },
+  {
+   "id": "pulsar-susanto-x",
+   "brand": "Pulsar",
+   "name": "Susanto-X",
+   "family": "symmetric"
+  },
+  {
+   "id": "pulsar-tenz",
+   "brand": "Pulsar",
+   "name": "TenZ",
+   "family": "symmetric"
+  },
+  {
+   "id": "pulsar-x-vaxee-es-fs-1-8k",
+   "brand": "Pulsar x Vaxee",
+   "name": "eS FS-1 8K",
+   "family": "symmetric"
+  },
+  {
+   "id": "rawm-leviathan-v4",
+   "brand": "RAWM",
+   "name": "Leviathan V4",
+   "family": "symmetric",
+   "variants": [
+    "GT",
+    "8K"
+   ]
+  },
+  {
+   "id": "razer-viper-v3-pro",
+   "brand": "Razer",
+   "name": "Viper V3 PRO",
+   "family": "symmetric",
+   "variants": [
+    "Sentinels",
+    "Faker"
+   ],
+   "extra": "1 botão a mais, controlado pelo próprio mouse"
+  },
+  {
+   "id": "razer-viper-v4-pro",
+   "brand": "Razer",
+   "name": "Viper V4 PRO",
+   "family": "symmetric",
+   "extra": "1 botão a mais, controlado pelo próprio mouse"
+  },
+  {
+   "id": "razer-viper-mini-signature-edition",
+   "brand": "Razer",
+   "name": "Viper Mini Signature Edition",
+   "family": "symmetric"
+  },
+  {
+   "id": "razer-cobra-pro",
+   "brand": "Razer",
+   "name": "Cobra PRO",
+   "family": "symmetric",
+   "extra": "3 botões a mais, controlados pelo próprio mouse"
+  },
+  {
+   "id": "scyrox-v6-8k",
+   "brand": "Scyrox",
+   "name": "V6 8K",
+   "family": "symmetric"
+  },
+  {
+   "id": "scyrox-v8-8k",
+   "brand": "Scyrox",
+   "name": "V8 8K",
+   "family": "symmetric"
+  },
+  {
+   "id": "vancer-akitsu-v2",
+   "brand": "Vancer",
+   "name": "Akitsu v2",
+   "family": "symmetric",
+   "extra": "1 botão a mais, controlado pelo próprio mouse"
+  },
+  {
+   "id": "vancer-groove-8k",
+   "brand": "Vancer",
+   "name": "Groove 8K",
+   "family": "symmetric",
+   "extra": "1 botão a mais, controlado pelo próprio mouse"
+  },
+  {
+   "id": "vancer-thrash-8k",
+   "brand": "Vancer",
+   "name": "Thrash 8K",
+   "family": "symmetric",
+   "extra": "1 botão a mais, controlado pelo próprio mouse"
+  },
+  {
+   "id": "vaxee-xe-v2-4k",
+   "brand": "Vaxee",
+   "name": "XE v2 4K",
+   "family": "symmetric",
+   "extra": "Botões de ajuste embaixo, controlados pelo próprio mouse"
+  },
+  {
+   "id": "wlmouse-beast-x",
+   "brand": "WLMouse",
+   "name": "Beast X",
+   "family": "symmetric",
+   "variants": [
+    "Mini PRO",
+    "PRO",
+    "Max",
+    "Max DRG",
+    "V2 Mini × TheShy",
+    "V2 Medium × TheShy",
+    "V2 Max × TheShy"
+   ]
+  },
+  {
+   "id": "wlmouse-huan",
+   "brand": "WLMouse",
+   "name": "Huan",
+   "family": "symmetric"
+  },
+  {
+   "id": "wlmouse-ying",
+   "brand": "WLMouse",
+   "name": "Ying",
+   "family": "symmetric",
+   "variants": [
+    "MG"
+   ]
+  },
+  {
+   "id": "zowie-s2-dw",
+   "brand": "Zowie",
+   "name": "S2-DW",
+   "family": "symmetric",
+   "extra": "2 botões a mais, controlados pelo próprio mouse"
+  },
+  {
+   "id": "zowie-u2-dw",
+   "brand": "Zowie",
+   "name": "U2-DW",
+   "family": "symmetric",
+   "variants": [
+    "Glossy Edition"
+   ],
+   "extra": "2 botões a mais, controlados pelo próprio mouse"
+  },
+  {
+   "id": "atk-z1-v2-ultimate",
+   "brand": "ATK",
+   "name": "Z1 V2 Ultimate",
+   "family": "ergonomic-right"
+  },
+  {
+   "id": "glorious-model-d-2-pro-4k-8k",
+   "brand": "Glorious",
+   "name": "Model D 2 PRO 4K/8K",
+   "family": "ergonomic-right",
+   "extra": "1 botão a mais, controlado pelo próprio mouse"
+  },
+  {
+   "id": "lamzu-paro-8k",
+   "brand": "Lamzu",
+   "name": "Paro 8K",
+   "family": "ergonomic-right",
+   "extra": "1 botão a mais, controlado pelo próprio mouse"
+  },
+  {
+   "id": "lamzu-thorn",
+   "brand": "Lamzu",
+   "name": "Thorn",
+   "family": "ergonomic-right",
+   "variants": [
+    "Fnatic Edition"
+   ],
+   "extra": "1 botão a mais, controlado pelo próprio mouse"
+  },
+  {
+   "id": "logitech-g-pro-x-superlight-2-dex",
+   "brand": "Logitech",
+   "name": "G PRO X Superlight 2 DEX",
+   "family": "ergonomic-right"
+  },
+  {
+   "id": "pulsar-xlite",
+   "brand": "Pulsar",
+   "name": "Xlite",
+   "family": "ergonomic-right",
+   "variants": [
+    "CrazyLight Mini",
+    "CrazyLight Medium",
+    "v4 Medium",
+    "v4 Large",
+    "v4 PRX Mini",
+    "v4 PRX Medium",
+    "v4 Quiccs Mini",
+    "v4 Quiccs Medium"
+   ]
+  },
+  {
+   "id": "pulsar-x3",
+   "brand": "Pulsar",
+   "name": "X3",
+   "family": "ergonomic-right",
+   "variants": [
+    "Mini",
+    "Medium",
+    "CrazyLight Mini"
+   ]
+  },
+  {
+   "id": "pulsar-zywoo",
+   "brand": "Pulsar",
+   "name": "ZywOo",
+   "family": "ergonomic-right",
+   "variants": [
+    "Small",
+    "Medium",
+    "Mini Gen.2",
+    "Medium Gen.2"
+   ]
+  },
+  {
+   "id": "pulsar-jv-x",
+   "brand": "Pulsar",
+   "name": "JV-X",
+   "family": "ergonomic-right"
+  },
+  {
+   "id": "pulsar-feinmann-f01-8k",
+   "brand": "Pulsar",
+   "name": "Feinmann F01 8K",
+   "family": "ergonomic-right"
+  },
+  {
+   "id": "razer-deathadder-v3-pro",
+   "brand": "Razer",
+   "name": "DeathAdder V3 Pro",
+   "family": "ergonomic-right",
+   "variants": [
+    "Fortnite Ed.",
+    "Faker Ed.",
+    "Smooth Touch 8K"
+   ]
+  },
+  {
+   "id": "razer-deathadder-v4-pro",
+   "brand": "Razer",
+   "name": "DeathAdder V4 PRO",
+   "family": "ergonomic-right",
+   "extra": "1 botão a mais, controlado pelo próprio mouse"
+  },
+  {
+   "id": "steelseries-rival-pro",
+   "brand": "SteelSeries",
+   "name": "Rival PRO",
+   "family": "ergonomic-right",
+   "variants": [
+    "Mini"
+   ],
+   "extra": "1 botão a mais, controlado pelo próprio mouse"
+  },
+  {
+   "id": "teevolution-terra-pro-8k",
+   "brand": "Teevolution",
+   "name": "Terra PRO 8K",
+   "family": "ergonomic-right"
+  },
+  {
+   "id": "vaxee-e1-4k",
+   "brand": "Vaxee",
+   "name": "E1 4K",
+   "family": "ergonomic-right",
+   "extra": "1 botão a mais, controlado pelo próprio mouse"
+  },
+  {
+   "id": "wlmouse-the-swords",
+   "brand": "WLMouse",
+   "name": "The Swords",
+   "family": "ergonomic-right"
+  },
+  {
+   "id": "wlmouse-sword-x",
+   "brand": "WLMouse",
+   "name": "Sword X",
+   "family": "ergonomic-right"
+  },
+  {
+   "id": "wlmouse-strider",
+   "brand": "WLMouse",
+   "name": "Strider",
+   "family": "ergonomic-right"
+  },
+  {
+   "id": "zowie-ec1-dw",
+   "brand": "Zowie",
+   "name": "EC1-DW",
+   "family": "ergonomic-right",
+   "variants": [
+    "Glossy Edition"
+   ],
+   "extra": "2 botões a mais, controlados pelo próprio mouse"
+  },
+  {
+   "id": "zowie-ec2-dw",
+   "brand": "Zowie",
+   "name": "EC2-DW",
+   "family": "ergonomic-right",
+   "variants": [
+    "Glossy Edition"
+   ],
+   "extra": "2 botões a mais, controlados pelo próprio mouse"
+  },
+  {
+   "id": "zowie-ec3-dw",
+   "brand": "Zowie",
+   "name": "EC3-DW",
+   "family": "ergonomic-right",
+   "variants": [
+    "Glossy Edition"
+   ],
+   "extra": "2 botões a mais, controlados pelo próprio mouse"
+  },
+  {
+   "id": "pulsar-x3-lhd",
+   "brand": "Pulsar",
+   "name": "X3 LHD",
+   "family": "ergonomic-left",
+   "variants": [
+    "Medium",
+    "CrazyLight Mini"
+   ]
+  },
+  {
+   "id": "steelseries-sensei-pro",
+   "brand": "SteelSeries",
+   "name": "Sensei PRO",
+   "family": "ambidextrous",
+   "variants": [
+    "Mini"
+   ]
+  },
+  {
+   "id": "zowie-fk2-dw",
+   "brand": "Zowie",
+   "name": "FK2-DW",
+   "family": "ambidextrous",
+   "variants": [
+    "Glossy Edition"
+   ]
+  },
+  {
+   "id": "zowie-za13-dw",
+   "brand": "Zowie",
+   "name": "ZA13-DW",
+   "family": "ambidextrous"
+  },
+  {
+   "id": "zowie-za12",
+   "brand": "Zowie",
+   "name": "ZA12",
+   "family": "ambidextrous"
+  },
+  {
+   "id": "g-wolves-fenrir-pro",
+   "brand": "G-Wolves",
+   "name": "Fenrir Pro",
+   "family": "compact"
+  },
+  {
+   "id": "g-wolves-fenrir-asym",
+   "brand": "G-Wolves",
+   "name": "Fenrir Asym",
+   "family": "compact"
+  },
+  {
+   "id": "pulsar-lab-x2f",
+   "brand": "Pulsar",
+   "name": "[LAB] X2F",
+   "family": "compact"
+  },
+  {
+   "id": "wlmouse-beast-miao",
+   "brand": "WLMouse",
+   "name": "Beast Miao",
+   "family": "compact"
+  }
+ ]
+}

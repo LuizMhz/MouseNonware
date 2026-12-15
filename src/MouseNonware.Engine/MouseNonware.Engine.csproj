@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Engine: regras, perfis, camadas e macros.
+    NÃO depende de Win32 nem de WPF (alvo net10.0 "puro"), por isso é 100% testável
+    com versões falsas das interfaces IInputSender, IClock e IDelay.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+</Project>

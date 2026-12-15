@@ -1,0 +1,104 @@
+// Lista de APIs Win32 que o CsWin32 gera (assinaturas conferidas pelos metadados oficiais da Microsoft).
+// Hook de mouse
+SetWindowsHookEx
+UnhookWindowsHookEx
+CallNextHookEx
+MSLLHOOKSTRUCT
+LLMHF_INJECTED
+// Loop de mensagens da thread do hook
+GetMessage
+PeekMessage
+PostThreadMessage
+GetCurrentThreadId
+GetModuleHandle
+// Atalho global de emergência
+RegisterHotKey
+UnregisterHotKey
+// Simulação de entrada
+SendInput
+MapVirtualKey
+// Vigia do hook
+GetCursorPos
+// Mensagens
+WM_MOUSEMOVE
+WM_LBUTTONDOWN
+WM_LBUTTONUP
+WM_RBUTTONDOWN
+WM_RBUTTONUP
+WM_MBUTTONDOWN
+WM_MBUTTONUP
+WM_XBUTTONDOWN
+WM_XBUTTONUP
+WM_MOUSEWHEEL
+WM_MOUSEHWHEEL
+WM_HOTKEY
+WM_APP
+WM_QUIT
+XBUTTON1
+XBUTTON2
+WHEEL_DELTA
+// Fase 2: hook de teclado (só durante a gravação de macros)
+KBDLLHOOKSTRUCT
+WM_KEYDOWN
+WM_KEYUP
+WM_SYSKEYDOWN
+WM_SYSKEYUP
+// Fase 2: timer de alta resolução para as esperas das macros
+CreateWaitableTimerEx
+SetWaitableTimer
+CancelWaitableTimer
+CREATE_WAITABLE_TIMER_HIGH_RESOLUTION
+CREATE_WAITABLE_TIMER_MANUAL_RESET
+// Fase 3: programa em primeiro plano (perfis por aplicativo)
+SetWinEventHook
+UnhookWinEvent
+EVENT_SYSTEM_FOREGROUND
+WINEVENT_OUTOFCONTEXT
+GetForegroundWindow
+GetWindowThreadProcessId
+OpenProcess
+QueryFullProcessImageName
+CloseHandle
+// Fase 3: atalho de camada no modo "segurar" (verifica quando a tecla é solta)
+SetTimer
+KillTimer
+WM_TIMER
+GetAsyncKeyState
+// Fase 3: aviso de camada que não rouba o foco nem os cliques
+GetWindowLong
+SetWindowLong
+WINDOW_EX_STYLE
+
+// Fase 4: bandeja (tamanho do ícone pequeno) e "trazer a janela para a frente" na segunda instância
+GetSystemMetrics
+AllowSetForegroundWindow
+// Fase 4: devolver ao Windows a memória das janelas fechadas
+SetProcessWorkingSetSize
+GetCurrentProcess
+
+// Fase 6: Raw Input (descobrir QUAL mouse mandou o movimento) numa janela só de mensagens
+RegisterClassEx
+CreateWindowEx
+DestroyWindow
+DefWindowProc
+PostMessage
+DispatchMessage
+RegisterRawInputDevices
+GetRawInputData
+GetRawInputDeviceList
+GetRawInputDeviceInfo
+RAWINPUT
+RAWINPUTDEVICELIST
+RID_DEVICE_INFO_TYPE
+WM_INPUT
+WM_INPUT_DEVICE_CHANGE
+GIDC_ARRIVAL
+GIDC_REMOVAL
+// Fase 6: nome e "contêiner" (aparelho físico) de cada mouse
+CreateFile
+HidD_GetProductString
+CM_Get_Device_Interface_Property
+CM_Locate_DevNode
+CM_Get_DevNode_Property
+DEVPKEY_Device_InstanceId
+DEVPKEY_Device_ContainerId

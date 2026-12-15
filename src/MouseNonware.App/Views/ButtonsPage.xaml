@@ -1,0 +1,362 @@
+<UserControl x:Class="MouseNonware.App.Views.ButtonsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:MouseNonware.App.ViewModels"
+             xmlns:ed="clr-namespace:MouseNonware.App.ViewModels.Editor"
+             xmlns:c="clr-namespace:MouseNonware.App.Controls"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:ButtonsPageViewModel}"
+             x:Name="Page">
+    <UserControl.Resources>
+        <!--
+            O desenho do mouse (visto de cima) fica em coordenadas fixas: um Canvas de 880 x 470 dentro
+            de um Viewbox, que estica tudo junto quando a janela muda de tamanho. Fase 6: o mouse é a
+            imagem da família (veja MouseStage), com as áreas clicáveis por cima.
+            As legendas (210 x 56) ficam nos lados; as linhas ligam cada legenda ao seu botão.
+        -->
+
+        <!-- Região clicável do desenho. A forma vem pelo Tag; fica transparente sobre a imagem e acende ao passar o mouse. -->
+        <Style x:Key="RegionBase" TargetType="Button">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="c:Ui.TracksHot" Value="True" />
+            <Setter Property="c:DragAssign.Target" Value="{Binding}" />
+            <Setter Property="Command" Value="{Binding DataContext.SlotClickCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+            <Setter Property="CommandParameter" Value="{Binding}" />
+            <Setter Property="ToolTip" Value="{Binding Summary}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+        </Style>
+        <Style x:Key="ZoneRegion" TargetType="Button" BasedOn="{StaticResource RegionBase}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Path x:Name="Shape" Data="{TemplateBinding Tag}" Fill="Transparent" Stroke="Transparent" StrokeThickness="1.5" />
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding State}" Value="{x:Static vm:SlotState.Mapped}">
+                                <Setter TargetName="Shape" Property="Fill" Value="{DynamicResource MouseZoneMappedBrush}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsHot}" Value="True">
+                                <Setter TargetName="Shape" Property="Fill" Value="{DynamicResource MouseZoneHotBrush}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter TargetName="Shape" Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
+                                <Setter TargetName="Shape" Property="Fill" Value="{DynamicResource AccentSoftBrush}" />
+                                <Setter TargetName="Shape" Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Linha da legenda até o botão; acende junto com a legenda -->
+        <Style x:Key="Connector" TargetType="Polyline">
+            <Setter Property="Stroke" Value="{DynamicResource ConnectorBrush}" />
+            <Setter Property="StrokeThickness" Value="1.2" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsHot}" Value="True">
+                    <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
+                    <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Dot" TargetType="Ellipse">
+            <Setter Property="Width" Value="7" />
+            <Setter Property="Height" Value="7" />
+            <Setter Property="Fill" Value="{DynamicResource DotBrush}" />
+            <Setter Property="Stroke" Value="{DynamicResource DotStrokeBrush}" />
+            <Setter Property="StrokeThickness" Value="1.5" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsHot}" Value="True">
+                    <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!--
+            Legenda de um botão: nome em cima, o que faz embaixo, selo "M" se for macro.
+            Estados: passar o mouse, escolhido, item arrastado por cima ("Soltar para atribuir"),
+            herdado da base (itálico, apagado) e "acabou de receber" (pisca uma vez).
+        -->
+        <Style x:Key="Callout" TargetType="Button">
+            <Setter Property="Width" Value="210" />
+            <Setter Property="Height" Value="56" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+            <Setter Property="c:Ui.TracksHot" Value="True" />
+            <Setter Property="c:DragAssign.Target" Value="{Binding}" />
+            <Setter Property="Command" Value="{Binding DataContext.SlotClickCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+            <Setter Property="CommandParameter" Value="{Binding}" />
+            <Setter Property="ToolTip" Value="{Binding Summary}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+            <Setter Property="AutomationProperties.HelpText" Value="{Binding ValueText}" />
+            <!-- Tag = a página, para o menu (que fica fora da árvore visual) achar os comandos -->
+            <Setter Property="Tag" Value="{Binding DataContext, ElementName=Page}" />
+            <Setter Property="ContextMenu">
+                <Setter.Value>
+                    <ContextMenu>
+                        <MenuItem Header="Abrir detalhes" Command="{Binding PlacementTarget.Command, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                  CommandParameter="{Binding}" />
+                        <Separator />
+                        <MenuItem Header="Restaurar padrão" Command="{Binding PlacementTarget.Tag.RestoreSlotCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                  CommandParameter="{Binding}" />
+                        <MenuItem Header="Desativar o botão" Command="{Binding PlacementTarget.Tag.DisableSlotCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                  CommandParameter="{Binding}" />
+                    </ContextMenu>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="Bd" Background="{DynamicResource CalloutBrush}" BorderBrush="{DynamicResource CalloutBorderBrush}"
+                                    BorderThickness="{DynamicResource CalloutBorderThickness}" CornerRadius="{DynamicResource CalloutCorner}"
+                                    Padding="{DynamicResource CalloutPadding}" SnapsToDevicePixels="True">
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Left" Style="{StaticResource Badge}" Margin="0,0,10,0" VerticalAlignment="Center"
+                                            Visibility="{Binding IsMacro, Converter={x:Static vm:Converters.BoolToVisible}}">
+                                        <TextBlock Text="M" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock c:ThemeText.Text="{Binding Name}" Style="{StaticResource CapsText}" FontSize="{DynamicResource CalloutNameSize}"
+                                                   FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock x:Name="Value" Text="{Binding ValueText}" FontSize="{DynamicResource CalloutValueSize}" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <Border x:Name="Ring" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="{DynamicResource CalloutCorner}"
+                                    Visibility="Hidden" IsHitTestVisible="False" />
+                            <Border x:Name="Flash" Background="{DynamicResource AccentBrush}" CornerRadius="{DynamicResource CalloutCorner}" Opacity="0"
+                                    IsHitTestVisible="False" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding State}" Value="{x:Static vm:SlotState.Empty}">
+                                <Setter TargetName="Value" Property="Foreground" Value="{DynamicResource MutedBrush}" />
+                                <Setter TargetName="Value" Property="FontWeight" Value="Normal" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding State}" Value="{x:Static vm:SlotState.Inherited}">
+                                <Setter TargetName="Value" Property="Foreground" Value="{DynamicResource MutedBrush}" />
+                                <Setter TargetName="Value" Property="FontStyle" Value="Italic" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsHot}" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CalloutHoverBrush}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
+                                <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                <Setter TargetName="Value" Property="Text" Value="Soltar para atribuir" />
+                                <Setter TargetName="Value" Property="Foreground" Value="{DynamicResource TextBrush}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding JustAssigned}" Value="True">
+                                <DataTrigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Flash" Storyboard.TargetProperty="Opacity" From="0.45" To="0" Duration="0:0:0.6" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.EnterActions>
+                            </DataTrigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CalloutHoverBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="24,18,24,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Cabeçalho -->
+        <DockPanel Margin="0,0,0,12">
+            <Button DockPanel.Dock="Right" Margin="0" c:Ui.Icon="{StaticResource IconTarget}"
+                    Command="{Binding DataContext.ToggleDetectionCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                    ToolTip="Aperte o botão no mouse para abrir a configuração dele">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource BarButton}">
+                        <Setter Property="Content" Value="Detectar botão" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding DataContext.IsDetecting, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                                <Setter Property="Content" Value="Aperte um botão…" />
+                                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+            <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Margin="0,0,10,0" Command="{Binding ToggleExtraButtonsCommand}"
+                    ToolTip="Mostra a roda para os lados (inclinação), que a maioria dos mouses não tem">
+                <TextBlock>
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Text" Value="Mostrar outros botões" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ShowExtraButtons}" Value="True">
+                                    <Setter Property="Text" Value="Esconder outros botões" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Button>
+            <StackPanel>
+                <TextBlock c:ThemeText.Text="Botões" Style="{StaticResource PanelTitle}" />
+                <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,0">
+                    <Run Text="Perfil" /> <Run Text="{Binding Profile.Name, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" · clique num botão para configurar, ou arraste um item da biblioteca até ele." />
+                </TextBlock>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Palco: mouse + legendas -->
+        <Border Grid.Row="1" Background="{DynamicResource StageBrush}" CornerRadius="{DynamicResource CornerPanel}"
+                BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
+            <Grid>
+            <Viewbox Stretch="Uniform" Margin="18" StretchDirection="Both">
+                <!--
+                    Fase 6: o palco vem do MouseStage (família do mouse aberto). A imagem fica numa caixa de
+                    674 x 1265 (o tamanho dela) reduzida a 34,8 %; as áreas clicáveis ficam DENTRO da mesma
+                    caixa, por isso sempre caem em cima do botão certo, inclusive espelhadas no canhoto.
+                -->
+                <Canvas Width="880" Height="470" KeyboardNavigation.DirectionalNavigation="Cycle" KeyboardNavigation.TabNavigation="Cycle">
+                    <!-- Sombra e brilho por trás do mouse -->
+                    <Ellipse Canvas.Left="330" Canvas.Top="428" Width="220" Height="30" Fill="{DynamicResource MouseShadowBrush}" />
+                    <Ellipse Canvas.Left="270" Canvas.Top="30" Width="340" Height="420" Fill="{DynamicResource MouseGlowBrush}" />
+
+                    <Canvas Canvas.Left="{x:Static vm:MouseStage.ImageLeft}" Canvas.Top="{x:Static vm:MouseStage.ImageTop}"
+                            Width="{x:Static vm:MouseStage.ImageWidth}" Height="{x:Static vm:MouseStage.ImageHeight}"
+                            RenderTransform="{Binding Stage.ImageTransform}">
+                        <Image Source="{Binding Stage.Image}" Width="{x:Static vm:MouseStage.ImageWidth}" Height="{x:Static vm:MouseStage.ImageHeight}"
+                               RenderOptions.BitmapScalingMode="HighQuality" IsHitTestVisible="False" />
+                        <ItemsControl ItemsSource="{Binding Stage.FixedParts}" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <Canvas />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Path Data="{Binding Geometry}" Fill="{DynamicResource MouseZoneMappedBrush}" Stroke="{DynamicResource MutedBrush}"
+                                          StrokeThickness="3" StrokeDashArray="2 2" Opacity="0.7" ToolTip="{Binding ToolTip}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ItemsControl ItemsSource="{Binding Stage.Regions}" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <Canvas />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Canvas x:Name="Region">
+                                        <Button Style="{StaticResource ZoneRegion}" Tag="{Binding DataContext.Geometry, ElementName=Region}" DataContext="{Binding Slot}" />
+                                    </Canvas>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Canvas>
+
+                    <!-- Linhas, pontos e legendas (Tab e as setas andam entre as legendas) -->
+                    <ItemsControl ItemsSource="{Binding Stage.Callouts}" Focusable="False" Width="880" Height="470">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <!-- As posições vêm do item (via Item); o resto, do botão (DataContext = Slot). -->
+                                <Canvas x:Name="Item">
+                                    <Polyline Style="{StaticResource Connector}" Points="{Binding DataContext.Connector, ElementName=Item}" DataContext="{Binding Slot}" />
+                                    <Ellipse Style="{StaticResource Dot}" Canvas.Left="{Binding DataContext.DotLeft, ElementName=Item}"
+                                             Canvas.Top="{Binding DataContext.DotTop, ElementName=Item}" DataContext="{Binding Slot}" />
+                                    <Button Style="{StaticResource Callout}" Canvas.Left="{Binding DataContext.Left, ElementName=Item}"
+                                            Canvas.Top="{Binding DataContext.Top, ElementName=Item}" DataContext="{Binding Slot}"
+                                            c:Ui.FocusWhen="{Binding DataContext.IsAssigning, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                </Canvas>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Canvas>
+            </Viewbox>
+            <TextBlock Text="{Binding StageNote}" Style="{StaticResource Hint}" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                       Margin="18,0,18,8" TextWrapping="Wrap" TextAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <!-- Camadas (decisão 5): Base | Edição | + -->
+        <DockPanel Grid.Row="2" Margin="0,12,0,0" LastChildFill="False">
+            <TextBlock DockPanel.Dock="Left" c:ThemeText.Text="Camadas" Style="{StaticResource CapsText}" FontWeight="SemiBold" FontSize="12"
+                       Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <Border DockPanel.Dock="Left" Style="{StaticResource TabStrip}">
+                <ListBox ItemsSource="{Binding Profile.Layers}" SelectedItem="{Binding SelectedLayer}" ItemContainerStyle="{StaticResource SegmentItem}"
+                         Background="Transparent" BorderThickness="0" Padding="0" AutomationProperties.Name="Camadas"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type ed:LayerViewModel}">
+                            <TextBlock c:ThemeText.Text="{Binding Name}" Style="{StaticResource CapsText}" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+            <Button DockPanel.Dock="Left" Style="{StaticResource GhostIconButton}" c:Ui.Icon="{StaticResource IconPlus}" Margin="6,0,0,0"
+                    Command="{Binding AddLayerCommand}" ToolTip="Nova camada" AutomationProperties.Name="Nova camada" />
+            <Grid DockPanel.Dock="Left">
+                <ToggleButton x:Name="LayerToggle" IsChecked="{Binding IsLayerSettingsOpen}" Margin="4,0,0,0" Width="30" Height="30" Padding="0"
+                              Background="Transparent" BorderBrush="Transparent" ToolTip="Ajustes da camada" AutomationProperties.Name="Ajustes da camada"
+                              IsHitTestVisible="{Binding IsOpen, ElementName=LayerPopup, Converter={x:Static vm:Converters.Not}}">
+                    <c:Icon Data="{StaticResource IconSliders}" Width="16" Height="16" Foreground="{DynamicResource MutedBrush}" />
+                </ToggleButton>
+                <Popup x:Name="LayerPopup" IsOpen="{Binding IsLayerSettingsOpen}" StaysOpen="False" PlacementTarget="{Binding ElementName=LayerToggle}"
+                       Placement="Top" VerticalOffset="-6" AllowsTransparency="True">
+                    <Border Background="{DynamicResource MenuBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                            CornerRadius="{DynamicResource Corner}" Padding="14" Width="320">
+                        <StackPanel DataContext="{Binding SelectedLayer}">
+                            <TextBlock Text="Nome da camada" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                            <StackPanel Visibility="{Binding IsBase, Converter={x:Static vm:Converters.BoolToCollapsed}}">
+                                <CheckBox Content="Herdar as regras da base" IsChecked="{Binding InheritBase}" Margin="0,12,0,0"
+                                          ToolTip="Botões sem regra nesta camada fazem o que fazem na base" />
+                                <TextBlock Text="Atalho de teclado (opcional)" Style="{StaticResource FieldLabel}" />
+                                <c:KeyChordBox Chord="{Binding Hotkey}" ToolTip="Precisa de Ctrl, Alt, Shift ou Win + uma tecla. Vale só enquanto este perfil está em uso." />
+                                <TextBlock Text="O atalho…" Style="{StaticResource FieldLabel}" />
+                                <ComboBox ItemsSource="{x:Static ed:Labels.LayerModes}" DisplayMemberPath="Text" SelectedValuePath="Value"
+                                          SelectedValue="{Binding HotkeyMode}" />
+                                <Button Content="Excluir esta camada" c:Ui.Icon="{StaticResource IconTrash}" Style="{StaticResource SmallButton}"
+                                        HorizontalAlignment="Left" Margin="0,14,0,0" Foreground="{DynamicResource DangerBrush}"
+                                        Command="{Binding DataContext.RemoveLayerCommand, ElementName=Page}" />
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,10,0,0" Visibility="{Binding IsBase, Converter={x:Static vm:Converters.BoolToVisible}}"
+                                       Text="A base é a camada normal do perfil. As outras valem enquanto um botão de camada estiver apertado (ou ligado)." />
+                        </StackPanel>
+                    </Border>
+                </Popup>
+            </Grid>
+            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0"
+                       Text="Para trocar de camada, ponha a ação &quot;Segurar para usar…&quot; (aba Ações) num botão." />
+        </DockPanel>
+    </Grid>
+</UserControl>

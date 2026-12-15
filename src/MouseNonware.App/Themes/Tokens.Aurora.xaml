@@ -1,0 +1,125 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!--
+        Tema C · Aurora: macio, acolhedor. Referências: Arc, Spotify.
+        Mesmas chaves dos outros Tokens.*.xaml (veja Tokens.Estudio.xaml).
+    -->
+
+    <FontFamily x:Key="AppFont">pack://application:,,,/MouseNonware;component/Fonts/#Plus Jakarta Sans, Segoe UI</FontFamily>
+    <sys:Boolean x:Key="UpperTitles">False</sys:Boolean>
+    <sys:Double x:Key="SectionTitleSize">20</sys:Double>
+    <FontWeight x:Key="SectionTitleWeight">SemiBold</FontWeight>
+    <sys:Double x:Key="CalloutNameSize">14</sys:Double>
+    <sys:Double x:Key="CalloutValueSize">12.5</sys:Double>
+
+    <CornerRadius x:Key="CornerSmall">10</CornerRadius>
+    <CornerRadius x:Key="Corner">12</CornerRadius>
+    <CornerRadius x:Key="CornerPanel">18</CornerRadius>
+    <CornerRadius x:Key="CornerPill">16</CornerRadius>
+
+    <Color x:Key="AccentColor">#8B7CFF</Color>
+    <SolidColorBrush x:Key="WindowBrush" Color="#0D0E14" />
+    <SolidColorBrush x:Key="SidebarBrush" Color="#0D0E14" />
+    <SolidColorBrush x:Key="PanelBrush" Color="#151722" />
+    <SolidColorBrush x:Key="Panel2Brush" Color="#1D2030" />
+    <SolidColorBrush x:Key="InputBrush" Color="#1D2030" />
+    <SolidColorBrush x:Key="MenuBrush" Color="#1D2030" />
+    <SolidColorBrush x:Key="BorderBrush" Color="#262A3B" />
+    <SolidColorBrush x:Key="InputBorderBrush" Color="#6A6C88" />
+    <SolidColorBrush x:Key="HoverBrush" Color="#242839" />
+    <SolidColorBrush x:Key="SelectedBrush" Color="#2A2650" />
+    <SolidColorBrush x:Key="TextBrush" Color="#ECEBFA" />
+    <SolidColorBrush x:Key="MutedBrush" Color="#9A9BB5" />
+    <SolidColorBrush x:Key="FaintBrush" Color="#6A6C88" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#8B7CFF" />
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#B9AFFF" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#298B7CFF" />
+    <SolidColorBrush x:Key="OkBrush" Color="#5EE3A1" />
+    <SolidColorBrush x:Key="WarnBrush" Color="#F0B35A" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#FF6B81" />
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#2E3248" />
+
+    <!-- Botão principal: degradê violeta (escurecido para o branco passar de 4,5:1) -->
+    <LinearGradientBrush x:Key="PrimaryBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0" Color="#7060EC" />
+        <GradientStop Offset="1" Color="#5646D6" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="PrimaryHoverBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0" Color="#7A6BF2" />
+        <GradientStop Offset="1" Color="#5F4FE0" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="PrimaryBorderBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="PrimaryTextBrush" Color="#FFFFFF" />
+
+    <SolidColorBrush x:Key="RailBrush" Color="#0D0E14" />
+    <SolidColorBrush x:Key="TopBarBrush" Color="Transparent" />
+    <!-- A biblioteca é um cartão flutuando sobre o fundo -->
+    <SolidColorBrush x:Key="LibraryOuterBrush" Color="#0D0E14" />
+    <SolidColorBrush x:Key="LibraryCardBrush" Color="#151722" />
+    <SolidColorBrush x:Key="LibraryCardBorderBrush" Color="#262A3B" />
+    <Thickness x:Key="LibraryCardMargin">16,16,8,16</Thickness>
+    <Thickness x:Key="LibraryCardPadding">18,20,18,16</Thickness>
+    <Thickness x:Key="LibraryDividerThickness">0</Thickness>
+    <SolidColorBrush x:Key="RowBrush" Color="#1D2030" />
+    <Thickness x:Key="RowBorderThickness">0</Thickness>
+    <RadialGradientBrush x:Key="StageBrush" Center="0.5,0.42" GradientOrigin="0.5,0.42" RadiusX="0.5" RadiusY="0.5">
+        <GradientStop Offset="0" Color="#1D1B33" />
+        <GradientStop Offset="0.7" Color="#0D0E14" />
+        <GradientStop Offset="1" Color="#0D0E14" />
+    </RadialGradientBrush>
+
+    <!-- Mouse preenchido com brilho violeta suave -->
+    <LinearGradientBrush x:Key="MouseBodyBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#2C2948" />
+        <GradientStop Offset="1" Color="#17161F" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="MouseStrokeBrush" Color="#738B7CFF" />
+    <SolidColorBrush x:Key="MouseSpecBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="MouseShadowBrush" Color="Transparent" />
+    <RadialGradientBrush x:Key="MouseGlowBrush">
+        <GradientStop Offset="0" Color="#4D8B7CFF" />
+        <GradientStop Offset="1" Color="#008B7CFF" />
+    </RadialGradientBrush>
+    <SolidColorBrush x:Key="MouseSplitBrush" Color="#4D8B7CFF" />
+    <SolidColorBrush x:Key="MouseZoneMappedBrush" Color="#1A8B7CFF" />
+    <SolidColorBrush x:Key="MouseZoneHotBrush" Color="#408B7CFF" />
+    <SolidColorBrush x:Key="MousePartBrush" Color="#211F33" />
+    <SolidColorBrush x:Key="MousePartStrokeBrush" Color="#738B7CFF" />
+    <SolidColorBrush x:Key="MousePartMappedBrush" Color="#598B7CFF" />
+    <SolidColorBrush x:Key="MouseRidgeBrush" Color="#59B9AFFF" />
+    <SolidColorBrush x:Key="ConnectorBrush" Color="#738B7CFF" />
+    <SolidColorBrush x:Key="DotBrush" Color="#99B9AFFF" />
+    <SolidColorBrush x:Key="DotStrokeBrush" Color="Transparent" />
+
+    <!-- Legendas em cartões -->
+    <SolidColorBrush x:Key="CalloutBrush" Color="#151722" />
+    <SolidColorBrush x:Key="CalloutHoverBrush" Color="#1D2030" />
+    <SolidColorBrush x:Key="CalloutBorderBrush" Color="#262A3B" />
+    <Thickness x:Key="CalloutBorderThickness">1</Thickness>
+    <CornerRadius x:Key="CalloutCorner">14</CornerRadius>
+    <Thickness x:Key="CalloutPadding">14,7,14,7</Thickness>
+
+    <SolidColorBrush x:Key="RailActiveBrush" Color="#298B7CFF" />
+    <SolidColorBrush x:Key="RailActiveTextBrush" Color="#B9AFFF" />
+    <SolidColorBrush x:Key="RailIndicatorBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="LogoBrush" Color="#8B7CFF" />
+    <SolidColorBrush x:Key="LogoTextBrush" Color="#0D0E14" />
+
+    <!-- Abas em "pílulas" -->
+    <SolidColorBrush x:Key="TabStripBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="TabStripBorderBrush" Color="Transparent" />
+    <Thickness x:Key="TabStripBorderThickness">0</Thickness>
+    <Thickness x:Key="TabStripPadding">0</Thickness>
+    <CornerRadius x:Key="TabStripCorner">0</CornerRadius>
+    <SolidColorBrush x:Key="TabActiveBrush" Color="#298B7CFF" />
+    <SolidColorBrush x:Key="TabActiveTextBrush" Color="#B9AFFF" />
+    <SolidColorBrush x:Key="TabUnderlineBrush" Color="Transparent" />
+    <CornerRadius x:Key="TabCorner">16</CornerRadius>
+
+    <SolidColorBrush x:Key="BadgeBrush" Color="#298B7CFF" />
+    <SolidColorBrush x:Key="BadgeBorderBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="BadgeTextBrush" Color="#B9AFFF" />
+    <SolidColorBrush x:Key="ChipBrush" Color="#1F5EE3A1" />
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#262A3B" />
+</ResourceDictionary>
