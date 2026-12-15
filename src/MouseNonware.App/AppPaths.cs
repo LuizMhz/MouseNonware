@@ -20,6 +20,9 @@ public static class AppPaths
 
     public static string LogsDirectory { get; } = Path.Combine(Root, "logs");
 
+    /// <summary>Fase 7: versão e notas da última atualização instalada.</summary>
+    public static string LastUpdateFile { get; } = Path.Combine(Root, "ultima-atualizacao.json");
+
     public static void EnsureCreated()
     {
         Directory.CreateDirectory(Root);

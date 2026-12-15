@@ -71,10 +71,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private bool _saving;
     private bool _loading;
     private DateTime? _lastBackupUtc;
+    private readonly UpdateCoordinator? _updates;
 
-    public MainViewModel(AppHost host, IDialogService dialogs, StartupRegistration startup, PreferencesService preferences, Action openDiagnostics)
+    public MainViewModel(AppHost host, IDialogService dialogs, StartupRegistration startup, PreferencesService preferences, Action openDiagnostics,
+        UpdateCoordinator? updates = null)
     {
         _host = host;
+        _updates = updates;
         _preferences = preferences;
         _dialogs = dialogs;
         _startup = startup;
@@ -256,7 +259,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             Section.Buttons or Section.Profiles when Editor.SelectedMouse is null => HomePage,
             Section.Buttons => SelectedProfile is null ? null : ButtonsPageFor(SelectedProfile),
             Section.Exclusions => _exclusionsPage ??= new ExclusionsPageViewModel(Editor, _dialogs),
-            Section.Options => _optionsPage ??= new OptionsPageViewModel(Editor, _startup, _preferences, _dialogs, LoadEditorAsChange),
+            Section.Options => _optionsPage ??= new OptionsPageViewModel(Editor, _startup, _preferences, _dialogs, LoadEditorAsChange, _updates),
             _ => new ProfilesPageViewModel(Editor, _dialogs, SelectedProfile, p => SelectedProfile = p, LoadImportedProfile),
         };
         ShowPage(page);

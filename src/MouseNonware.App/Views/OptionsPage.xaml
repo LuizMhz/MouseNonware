@@ -172,9 +172,36 @@
                 </StackPanel>
             </Border>
 
-            <TextBlock Style="{StaticResource Hint}">
-                <Run Text="MouseNonware" /> <Run Text="{Binding Version, Mode=OneWay}" /><Run Text=" · Leia o README sobre anti-cheat, UIPI e antivírus." />
-            </TextBlock>
+            <!-- Atualizações (Fase 7) -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Atualizações" Style="{StaticResource SectionTitle}" />
+                    <CheckBox Content="Atualizar sozinho ao abrir o app (avisa depois o que mudou)" IsChecked="{Binding AutoUpdate}" IsEnabled="{Binding CanCheckUpdates}" />
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,10" TextWrapping="Wrap"
+                               Text="As versões novas vêm do GitHub do projeto. O app só instala uma versão assinada pelo autor: um arquivo trocado ou adulterado é recusado." />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Procurar agora" Command="{Binding CheckUpdatesCommand}" IsEnabled="{Binding CanCheckUpdates}" Style="{StaticResource SmallButton}" />
+                        <TextBlock Text="{Binding Updates.StatusText}" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding LastUpdateText, Mode=OneWay}" Style="{StaticResource Hint}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- Sobre (Fase 7) -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Sobre" Style="{StaticResource SectionTitle}" />
+                    <TextBlock TextWrapping="Wrap">
+                        <Run Text="MouseNonware" FontWeight="SemiBold" /> <Run Text="{Binding Version, Mode=OneWay}" />
+                    </TextBlock>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,10" TextWrapping="Wrap"
+                               Text="Código aberto, licença MIT. Fontes Inter, Manrope e Plus Jakarta Sans: licença SIL Open Font License 1.1 (os textos das licenças estão no repositório, pasta src/MouseNonware.App/Fonts). Leia o README sobre anti-cheat, UIPI e antivírus." />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Página do projeto no GitHub" Command="{Binding OpenRepositoryCommand}" Style="{StaticResource SmallButton}" />
+                        <TextBlock Text="{Binding RepositoryUrl, Mode=OneWay}" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

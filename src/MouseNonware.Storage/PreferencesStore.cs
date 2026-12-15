@@ -46,6 +46,9 @@ public sealed class Preferences
 
     /// <summary>Tema da janela (Opções → Aparência). Arquivos antigos, sem este campo, ficam com o padrão.</summary>
     public AppTheme Theme { get; set; } = AppTheme.Estudio;
+
+    /// <summary>Fase 7: procurar e instalar a versão nova sozinho ao abrir (Opções → Atualizações).</summary>
+    public bool AutoUpdate { get; set; } = true;
 }
 
 /// <summary>Lê e grava o <see cref="Preferences"/>. Nunca falha ao ler: na dúvida, usa os padrões.</summary>

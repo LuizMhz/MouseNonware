@@ -26,9 +26,10 @@ public sealed partial class OptionsPageViewModel : ObservableObject
     private bool _applying;
 
     public OptionsPageViewModel(ConfigEditorViewModel editor, StartupRegistration startup, PreferencesService preferences,
-        IDialogService dialogs, Action<ConfigDocument> loadIntoEditor)
+        IDialogService dialogs, Action<ConfigDocument> loadIntoEditor, UpdateCoordinator? updates = null)
     {
         Editor = editor;
+        Updates = updates;
         _startup = startup;
         _preferences = preferences;
         _dialogs = dialogs;
@@ -37,6 +38,42 @@ public sealed partial class OptionsPageViewModel : ObservableObject
     }
 
     public ConfigEditorViewModel Editor { get; }
+
+    // ===================== Atualizações e Sobre (Fase 7) =====================
+
+    /// <summary>Nulo nos testes; no app, sempre existe (mesmo quando não pode atualizar, para dizer o motivo).</summary>
+    public UpdateCoordinator? Updates { get; }
+
+    public bool AutoUpdate
+    {
+        get => _preferences.AutoUpdate;
+        set
+        {
+            _preferences.SetAutoUpdate(value);
+            OnPropertyChanged();
+        }
+    }
+
+    public bool CanCheckUpdates => Updates?.CanUpdate == true;
+
+    public string RepositoryUrl => UpdateKeys.RepositoryPage.ToString();
+
+    /// <summary>"Atualizado para 0.7.1 em 15/12: notas…" (a última atualização instalada).</summary>
+    public string LastUpdateText => Updates?.LastUpdate is { } last
+        ? $"Última atualização: {last.Version}, em {last.InstalledAt:dd/MM/yyyy}." + (last.Notes.Length > 0 ? $"\n{last.Notes}" : "")
+        : "";
+
+    [RelayCommand]
+    private async Task CheckUpdatesAsync()
+    {
+        if (Updates is not null)
+        {
+            await Updates.CheckAsync(userAsked: true);
+        }
+    }
+
+    [RelayCommand]
+    private void OpenRepository() => Process.Start(new ProcessStartInfo { FileName = RepositoryUrl, UseShellExecute = true });
 
     public string Version { get; } = typeof(App).Assembly.GetName().Version?.ToString(3) ?? "?";
 

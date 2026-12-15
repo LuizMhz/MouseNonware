@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Interop;
@@ -21,6 +22,8 @@ namespace MouseNonware.App;
 /// <para>As janelas são criadas ao abrir e destruídas ao fechar, para não ocupar memória enquanto
 /// o app está em segundo plano.</para>
 /// <para>Argumento <c>--tray</c>: usado ao iniciar com o Windows; abre direto em segundo plano, sem a janela.</para>
+/// <para>Fase 7: <c>--wait-pid N</c> e <c>--updated</c> são usados pelo próprio app ao reiniciar depois
+/// de se atualizar (espera a cópia antiga fechar; depois avisa "Atualizado para…").</para>
 /// </remarks>
 public partial class App : Application
 {
@@ -33,6 +36,7 @@ public partial class App : Application
     private MainWindow? _mainWindow;
     private DiagnosticsWindow? _diagnosticsWindow;
     private PreferencesService? _preferences;
+    private UpdateCoordinator? _updates;
     private bool _exiting;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -46,9 +50,11 @@ public partial class App : Application
         RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
 
         bool startInTray = e.Args.Any(a => string.Equals(a, StartupRegistration.TrayArgument, StringComparison.OrdinalIgnoreCase));
+        bool justUpdated = e.Args.Contains(UpdatedArgument, StringComparer.OrdinalIgnoreCase);
+        WaitForPreviousCopy(e.Args);
 
         // Instância única. Abrir de novo (pelo atalho) mostra a janela da cópia que já está rodando.
-        _instance = SingleInstance.TryAcquire(() => Dispatcher.BeginInvoke(ShowMainWindow), notifyExisting: !startInTray);
+        _instance = SingleInstance.TryAcquire(() => Dispatcher.BeginInvoke(ShowMainWindow), notifyExisting: !startInTray && !justUpdated);
         if (_instance is null)
         {
             Shutdown();
@@ -80,6 +86,7 @@ public partial class App : Application
         _startup = new StartupRegistration(Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "MouseNonware.exe"));
         _tray = new TrayIconService(_host, ShowMainWindow, ShowDiagnostics, ExitApp);
         _toast = new LayerToastService(_host);
+        StartUpdates(justUpdated);
 
         if (!startInTray)
         {
@@ -95,6 +102,88 @@ public partial class App : Application
             // Iniciando com o Windows: libera a memória usada só para carregar o app.
             TrimMemoryLater();
         }
+    }
+
+    // ===================== Atualização automática (Fase 7) =====================
+
+    private const string WaitPidArgument = "--wait-pid";
+    private const string UpdatedArgument = "--updated";
+
+    /// <summary>
+    /// Reiniciando depois de atualizar: espera a cópia antiga fechar (ela segura a "instância única").
+    /// </summary>
+    private static void WaitForPreviousCopy(string[] args)
+    {
+        int index = Array.FindIndex(args, a => string.Equals(a, WaitPidArgument, StringComparison.OrdinalIgnoreCase));
+        if (index < 0 || index + 1 >= args.Length || !int.TryParse(args[index + 1], out int pid))
+        {
+            return;
+        }
+
+        try
+        {
+            using Process previous = Process.GetProcessById(pid);
+            previous.WaitForExit(TimeSpan.FromSeconds(20));
+        }
+        catch (ArgumentException)
+        {
+            // já fechou
+        }
+    }
+
+    private void StartUpdates(bool justUpdated)
+    {
+        string? exe = Environment.ProcessPath;
+        if (exe is not null)
+        {
+            UpdateService.CleanupLeftovers(exe, Log.Logger);
+        }
+
+        UpdateService? service = UpdateCoordinator.CreateService(Log.Logger, out string? disabledReason);
+        _updates = new UpdateCoordinator(service, disabledReason, _preferences!, () => _host?.IsRecording == true,
+            result => Dispatcher.BeginInvoke(() => RestartAfterUpdate(result)), AppPaths.LastUpdateFile, Log.Logger);
+
+        if (justUpdated && _updates.LastUpdate is { } last)
+        {
+            string firstLine = last.Notes.Split('\n', 2)[0].Trim();
+            _tray?.ShowNotice($"MouseNonware atualizado para {last.Version}", firstLine.Length > 0 ? firstLine : "Veja as novidades em Opções → Atualizações.");
+        }
+
+        if (service is not null && !justUpdated)
+        {
+            _ = _updates.CheckOnStartupAsync(); // em segundo plano: o app abre na hora, sem esperar a internet
+        }
+    }
+
+    /// <summary>O .exe novo já está no lugar: abre a cópia nova e fecha esta.</summary>
+    private void RestartAfterUpdate(UpdateCheckResult result)
+    {
+        string? exe = Environment.ProcessPath;
+        if (exe is null || _exiting)
+        {
+            return;
+        }
+
+        string args = $"{WaitPidArgument} {Environment.ProcessId} {UpdatedArgument}" + (_mainWindow is null ? $" {StartupRegistration.TrayArgument}" : "");
+        try
+        {
+            Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = false });
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            Log.Error(ex, "A versão {Version} foi instalada, mas não deu para reiniciar; ela abre na próxima vez", result.Release?.Version.ToString(3));
+            return;
+        }
+
+        if (_mainWindow is not null)
+        {
+            _mainWindow.SkipCloseConfirmation = true; // as mudanças já são gravadas na hora
+        }
+
+        _exiting = true;
+        _mainWindow?.Close();
+        _diagnosticsWindow?.Close();
+        Shutdown();
     }
 
     /// <summary>Abre (ou traz para a frente) a janela principal.</summary>
@@ -116,7 +205,7 @@ public partial class App : Application
             return;
         }
 
-        var viewModel = new MainViewModel(_host, _dialogs, _startup!, _preferences!, ShowDiagnostics);
+        var viewModel = new MainViewModel(_host, _dialogs, _startup!, _preferences!, ShowDiagnostics, _updates);
         var window = new MainWindow { DataContext = viewModel };
         window.CloseGuard = () => CanCloseMainWindow(viewModel);
         window.Closed += (_, _) =>

@@ -2,7 +2,9 @@
 
 Remapeia botões do mouse e cria atalhos e macros para **qualquer mouse** no Windows, inclusive os que não têm software próprio (ex.: Finalmouse ULX). Inspirado no X-Mouse Button Control, escrito do zero em C#/.NET 10.
 
-> **Fase 6 em andamento:** vários mouses. Tela inicial com um cartão por mouse (cada um com seus perfis), catálogo de modelos, "Adicionar mouse", troca automática para o mouse que você mexeu por último (Raw Input) e desenho do mouse por família (formato 4 do arquivo, com conversão automática).
+> **Fase 7 em andamento:** código no GitHub e **atualização automática** (o app se atualiza sozinho ao abrir, só com versões assinadas pelo autor). Veja [Atualização automática](#atualização-automática-fase-7).
+>
+> **Fase 6 (aprovada):** vários mouses. Tela inicial com um cartão por mouse (cada um com seus perfis), catálogo de modelos, "Adicionar mouse", troca automática para o mouse que você mexeu por último (Raw Input) e desenho do mouse por família (formato 4 do arquivo, com conversão automática).
 >
 > **Estado:** Fases 1 a 5 aprovadas (a Fase 5 trouxe a nova interface estilo G Hub). O modo de repetição é da macro (formato 3 do arquivo, com conversão automática); a janela nova tem mouse desenhado com legendas, biblioteca com abas (arrastar ou teclado), editor de macro no centro, 3 temas (Estúdio, Grafite, Aurora), aplica na hora com Desfazer/Refazer (Ctrl+Z / Ctrl+Y) e o modo **Sequência** (ao apertar / enquanto segura / ao soltar).
 >
@@ -41,6 +43,14 @@ Remapeia botões do mouse e cria atalhos e macros para **qualquer mouse** no Win
 - **Apps da Microsoft Store (UWP)**: muitos rodam dentro do `ApplicationFrameHost.exe`, então o perfil por aplicativo enxerga esse nome, não o do app.
 - **Atalhos de camada** são globais: enquanto o perfil está ativo, a combinação é "tomada" do Windows (outros programas não a recebem).
 
+## Baixar
+
+Baixe o `MouseNonware.exe` na [última versão (Releases)](https://github.com/LuizMhz/MouseNonware/releases/latest) e coloque numa pasta sua (ex.: `C:\Users\<você>\Apps\MouseNonware`). Precisa do [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download) (x64).
+
+Na primeira vez o Windows (SmartScreen) pode avisar "aplicativo não reconhecido", porque o `.exe` não tem um certificado pago da Microsoft: clique em **Mais informações → Executar assim mesmo**. As atualizações seguintes são baixadas pelo próprio app e não mostram esse aviso.
+
+Evite `C:\Program Files`: o app precisa poder trocar o próprio `.exe` para se atualizar (sem pedir administrador).
+
 ## Compilar, testar e rodar
 
 Pré-requisito: [.NET SDK 10](https://dotnet.microsoft.com/download) no Windows 10 ou 11 (x64).
@@ -73,6 +83,12 @@ Ele tem ~66 MB (133 MB sem a compressão) e usa mais memória (~80 MB privados e
 
 ### Argumentos
 - `--tray`: abre em segundo plano, sem mostrar a janela (é o que o "Iniciar com o Windows" usa).
+- `--wait-pid N --updated`: usados só pelo próprio app ao reiniciar depois de se atualizar (Fase 7).
+
+Variáveis de ambiente (para testes):
+- `MOUSENONWARE_HOME`: outra pasta de configuração (nunca mexe na sua). Uma cópia com outra pasta não esbarra na "instância única" do app normal.
+- `MOUSENONWARE_NO_UPDATE=1`: não procura atualizações.
+- `MOUSENONWARE_UPDATE_URL`: procura atualização num servidor **local** (`http://localhost`/`127.0.0.1`) em vez do GitHub. A assinatura continua obrigatória.
 - Abrir o app de novo enquanto ele roda não cria outra cópia: a janela da cópia que já está aberta aparece.
 
 ## Configuração
@@ -345,6 +361,28 @@ Em **Opções → Iniciar com o Windows** (vale na hora, não precisa salvar):
 
 Se você mover o `.exe` de pasta, ou desativar o app no Gerenciador de Tarefas e quiser reativar, clique em **Registrar de novo**.
 
+## Atualização automática (Fase 7)
+
+Ao abrir, o app pergunta ao GitHub qual é a última versão publicada (`api.github.com/repos/LuizMhz/MouseNonware/releases/latest`, uma consulta por abertura, sem enviar nenhum dado seu). Se houver uma mais nova:
+
+1. baixa o `MouseNonware.exe` e o `MouseNonware.exe.sig` **em segundo plano** (o app já está funcionando enquanto isso);
+2. **confere a assinatura**: cada versão é assinada (ECDSA P-256) com uma chave privada que fica só no PC do autor; o app traz a chave pública e recusa qualquer arquivo cuja assinatura não confira. A mensagem assinada inclui a versão, então um `.exe` antigo não pode ser republicado como novo. Assim, mesmo quem invadisse a conta do GitHub não conseguiria mandar um vírus pelo atualizador;
+3. renomeia o `.exe` em uso para `MouseNonware.exe.old` (o Windows deixa renomear, não sobrescrever), põe o novo no lugar e **reinicia** (em segundo plano, se estava assim). Durante a gravação de uma macro, espera ela terminar;
+4. avisa "MouseNonware atualizado para X" com a primeira linha das novidades; a nota inteira fica em **Opções → Atualizações**. O `.old` é apagado na abertura seguinte.
+
+Se algo falhar (sem internet, GitHub fora, arquivo recusado, pasta protegida), o app continua na versão atual e tenta de novo na próxima abertura. Em **Opções → Atualizações** dá para desligar ("Atualizar sozinho ao abrir") e procurar na hora. Rodando pelo código (pasta `bin`), o app não procura atualizações.
+
+Só atualiza para frente. Versões: `0.<fase>.<correção>` (ex.: 0.7.0, 0.7.1).
+
+### Publicar uma versão (quem mantém o projeto)
+
+1. Aumente a `<Version>` em `Directory.Build.props` e faça o commit.
+2. Rode `.\tools\publicar.ps1 -Notas "O que mudou."` (com `-Ensaio` faz tudo menos enviar).
+
+O script roda os testes, gera o `.exe` (Release, arquivo único), assina com a chave privada (`%USERPROFILE%\.mousenonware-assinatura\assinatura-privada.pem`, **nunca** no repositório), confere a assinatura com a chave pública que está no app (`UpdateKeys.cs`), envia o código, cria a etiqueta `vX.Y.Z` e a Release com os dois arquivos. A ferramenta de assinatura é `tools/MouseNonware.Release` (`keygen`, `sign`, `verify`).
+
+**Guarde uma cópia da chave privada** (ex.: num pendrive). Se ela se perder, uma versão nova com outra chave não é aceita pelo app de quem já tem: cada um teria de baixar a versão nova à mão uma vez.
+
 ## Consumo de CPU e memória
 
 Medido no executável de arquivo único (Release), Windows 10, 30 s parado em cada estado:
@@ -443,11 +481,13 @@ Troca de perfil:
 |---|---|
 | `src/MouseNonware.Engine` | Regras, máquina de estados, modos de disparo, execução de macros, limpeza da gravação. Sem Win32 nem WPF: 100% testável. |
 | `src/MouseNonware.Input` | Hooks WH_MOUSE_LL e WH_KEYBOARD_LL (este só gravando), SendInput, RegisterHotKey, timer de alta resolução (Win32 via CsWin32). |
-| `src/MouseNonware.Storage` | JSON com número de versão, migrações e backup. |
+| `src/MouseNonware.Storage` | JSON com número de versão, migrações e backup; catálogo de mouses; assinatura das versões (`Updates/`). |
 | `src/MouseNonware.App` | Interface WPF (janela principal, páginas, diagrama, editor de macros), ícone perto do relógio, iniciar com o Windows, instância única, log. |
 | `tests/MouseNonware.Tests` | Testes xUnit da Engine e do Storage (inclui prioridade de perfil, camadas, migração e importação), com relógio e envio falsos. |
 | `tests/MouseNonware.App.Tests` | Testes da interface sem abrir janelas: editor (abrir e salvar sem mudar nada, renomear segue as referências, alterações), páginas (diagrama, camadas, arrastar passos), Tarefa Agendada e captura de atalhos. |
 | `tests/MouseNonware.Input.Tests` | Testes de integração com o Windows real (precisão do timer). |
+| `tools/MouseNonware.Release` | Ferramenta de quem publica: cria as chaves, assina e confere o `.exe` (Fase 7). Não vai para o app. |
+| `tools/publicar.ps1` | Publica uma versão no GitHub (testes → compilar → assinar → Release). |
 
 ## Pacotes NuGet
 
@@ -460,11 +500,11 @@ Troca de perfil:
 | H.NotifyIcon.Wpf | App | Ícone perto do relógio (área de notificação) com menu WPF (o WPF não tem um; a alternativa seria o `NotifyIcon` do Windows Forms, que traz o WinForms inteiro e um menu com outro visual). Fase 4. | MIT |
 | xunit, xunit.runner.visualstudio, Microsoft.NET.Test.Sdk, coverlet.collector | Tests | Testes unitários e cobertura (modelo padrão do `dotnet new xunit`). | Apache-2.0 / MIT |
 
-As Fases 2 e 3 não adicionaram nenhum pacote; a Fase 4 adicionou só o H.NotifyIcon.Wpf. As Fases 5 e 6 não adicionaram pacotes.
+As Fases 2 e 3 não adicionaram nenhum pacote; a Fase 4 adicionou só o H.NotifyIcon.Wpf. As Fases 5, 6 e 7 não adicionaram pacotes (a assinatura da Fase 7 usa o ECDSA que já vem no .NET; o download, o `HttpClient` do .NET).
 
 ## Fontes
 
-Cada tema usa uma fonte, embutida no app (pasta `src/MouseNonware.App/Fonts`). Só as espessuras que o app usa: Regular, SemiBold e Bold. Todas têm a licença **SIL Open Font License 1.1**, que permite embutir e redistribuir; o texto da licença vai junto (dentro do app e ao lado do `.exe`, `*-OFL.txt`). Se alguma faltar, o tema cai para Segoe UI.
+Cada tema usa uma fonte, embutida no app (pasta `src/MouseNonware.App/Fonts`). Só as espessuras que o app usa: Regular, SemiBold e Bold. Todas têm a licença **SIL Open Font License 1.1**, que permite embutir e redistribuir; o texto da licença vai junto (dentro do app e nesta pasta do repositório, `*-OFL.txt`). Se alguma faltar, o tema cai para Segoe UI.
 
 | Tema | Fonte | Origem | Tamanho |
 |---|---|---|---|
@@ -473,3 +513,7 @@ Cada tema usa uma fonte, embutida no app (pasta `src/MouseNonware.App/Fonts`). S
 | Aurora | Plus Jakarta Sans | repositório oficial `tokotype/PlusJakartaSans` (GitHub) | 3 × ~129 KB |
 
 Total: ~1,7 MB. Baixadas em 15/12/2026 (Fase 6).
+
+## Licença
+
+Código: [MIT](LICENSE). Fontes: SIL Open Font License 1.1 (ver acima). Imagens do mouse (`src/MouseNonware.App/Resources/Mice`): do autor do projeto.

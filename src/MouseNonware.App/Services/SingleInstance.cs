@@ -15,8 +15,15 @@ namespace MouseNonware.App.Services;
 /// </remarks>
 public sealed class SingleInstance : IDisposable
 {
-    private const string MutexName = @"Local\MouseNonware.SingleInstance";
-    private const string ShowEventName = @"Local\MouseNonware.ShowWindow";
+    // Fase 7: com MOUSENONWARE_HOME (cópias de teste, com outra pasta de configuração) os nomes
+    // ganham um sufixo da pasta, para uma cópia de teste não esbarrar no app de verdade aberto.
+    // Sem a variável (o uso normal), os nomes são os de sempre.
+    private static readonly string Suffix = Environment.GetEnvironmentVariable("MOUSENONWARE_HOME") is { Length: > 0 }
+        ? "." + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(AppPaths.Root.ToUpperInvariant())))[..12]
+        : "";
+
+    private static readonly string MutexName = @"Local\MouseNonware.SingleInstance" + Suffix;
+    private static readonly string ShowEventName = @"Local\MouseNonware.ShowWindow" + Suffix;
 
     private readonly Mutex _mutex;
     private readonly EventWaitHandle? _showEvent;

@@ -38,6 +38,20 @@ public sealed class PreferencesService
         Persist();
     }
 
+    public bool AutoUpdate => Current.AutoUpdate;
+
+    /// <summary>Liga ou desliga a atualização automática (Opções → Atualizações).</summary>
+    public void SetAutoUpdate(bool value)
+    {
+        if (Current.AutoUpdate == value)
+        {
+            return;
+        }
+
+        Current.AutoUpdate = value;
+        Persist();
+    }
+
     /// <summary>Guarda o tema escolhido em Opções → Aparência.</summary>
     public void SetTheme(AppTheme theme)
     {

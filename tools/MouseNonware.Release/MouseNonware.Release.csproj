@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Ferramenta de quem publica (Fase 7): cria as chaves, assina o .exe e confere a assinatura.
+    Não vai para o app nem para o PC de quem usa. Usada pelo tools/publicar.ps1.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>mn-release</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\MouseNonware.Storage\MouseNonware.Storage.csproj" />
+  </ItemGroup>
+
+</Project>

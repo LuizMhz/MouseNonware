@@ -5,6 +5,9 @@
     <Project Path="src/MouseNonware.Input/MouseNonware.Input.csproj" />
     <Project Path="src/MouseNonware.Storage/MouseNonware.Storage.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/MouseNonware.Release/MouseNonware.Release.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/MouseNonware.App.Tests/MouseNonware.App.Tests.csproj" />
     <Project Path="tests/MouseNonware.Input.Tests/MouseNonware.Input.Tests.csproj" />
