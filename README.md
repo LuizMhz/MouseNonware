@@ -18,4 +18,4 @@ O app não envia dados seus para lugar nenhum. A única consulta à internet é 
 
 O código é fechado a partir da versão 0.7.1 (todos os direitos reservados). As versões até a 0.7.0 saíram sob a licença MIT; esse código continua no histórico deste repositório, e o texto da licença está em [`licencas/codigo-ate-0.7.0-MIT.txt`](licencas/codigo-ate-0.7.0-MIT.txt).
 
-As fontes Inter, Manrope e Plus Jakarta Sans usadas no app são da SIL Open Font License 1.1 (textos na pasta [`licencas`](licencas)). As fotos dos mouses são da loja Doctor Mouse (doctormouse.com.br) e, a do Zowie ZA12, do EloShapes (eloshapes.com); os direitos são deles ou dos fabricantes.
+As fontes Inter, Manrope e Plus Jakarta Sans usadas no app são da SIL Open Font License 1.1 (textos na pasta [`licencas`](licencas)). As fotos dos mouses são da loja Doctor Mouse (doctormouse.com.br) e do EloShapes (eloshapes.com); os direitos são deles ou dos fabricantes.
